@@ -56,6 +56,7 @@
             display: flex; 
             justify-content: center;
             align-items: center;
+            cursor: pointer; /* เพิ่ม cursor: pointer เพื่อให้รู้ว่ากดได้ */
         }
 
         .course-image img {
@@ -131,6 +132,53 @@
         .payment-info {
             background-color: #fff;
         }
+
+        /* ------------------------------------- */
+        /* --- โค้ดใหม่: Modal สำหรับรูปภาพขยาย --- */
+        /* ------------------------------------- */
+        .modal {
+            display: none; /* ซ่อนไว้ก่อน */
+            position: fixed;
+            z-index: 1000; /* ให้ลอยอยู่เหนือทุกอย่าง */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.9); /* พื้นหลังดำโปร่งแสง */
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            margin-top: 50px;
+        }
+
+        #img01 {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #bbb;
+            text-decoration: none;
+            cursor: pointer;
+        }
     </style>
     
 </head>
@@ -145,7 +193,7 @@
                 
                 <div class="course-card" data-course="Thai">
                     <div class="course-image">
-                        <img src="thai_course.jpg" alt="รูปภาพคอร์สอาหารไทย">
+                        <img src="thai_course.jpg" alt="รูปภาพคอร์สอาหารไทย" onclick="openModal(this)">
                     </div>
                     <h3>Thai Course</h3>
                     <p>สัมผัสรสชาติจัดจ้านแบบไทยดั้งเดิม</p>
@@ -154,7 +202,7 @@
 
                 <div class="course-card" data-course="American">
                     <div class="course-image">
-                        <img src="american_course.jpg" alt="รูปภาพคอร์สอาหารอเมริกัน">
+                        <img src="american_course.jpg" alt="รูปภาพคอร์สอาหารอเมริกัน" onclick="openModal(this)">
                     </div>
                     <h3>American Course</h3>
                     <p>เมนูคลาสสิกสไตล์อเมริกัน</p>
@@ -163,7 +211,7 @@
 
                 <div class="course-card" data-course="Chinese">
                     <div class="course-image">
-                        <img src="chinese_course.jpg" alt="รูปภาพคอร์สอาหารจีน">
+                        <img src="chinese_course.jpg" alt="รูปภาพคอร์สอาหารจีน" onclick="openModal(this)">
                     </div>
                     <h3>Chinese Course</h3>
                     <p>อาหารจีนตำรับโบราณรสเลิศ</p>
@@ -172,7 +220,7 @@
 
                 <div class="course-card" data-course="French">
                     <div class="course-image">
-                        <img src="french_course.jpg" alt="รูปภาพคอร์สอาหารฝรั่งเศส">
+                        <img src="french_course.jpg" alt="รูปภาพคอร์สอาหารฝรั่งเศส" onclick="openModal(this)">
                     </div>
                     <h3>French Course</h3>
                     <p>ศิลปะแห่งการทำอาหารฝรั่งเศส</p>
@@ -181,7 +229,7 @@
 
                 <div class="course-card" data-course="Omakase">
                     <div class="course-image">
-                        <img src="omakase_course.jpg" alt="รูปภาพคอร์ส Omakase">
+                        <img src="omakase_course.jpg" alt="รูปภาพคอร์ส Omakase" onclick="openModal(this)">
                     </div>
                     <h3>Omakase Course</h3>
                     <p>ประสบการณ์สุดพิเศษจากเชฟ</p>
@@ -239,37 +287,60 @@
         </section>
     </div>
 
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close" title="Close">&times;</span>
+        <img class="modal-content" id="img01">
+    </div>
+
     <script>
         let selectedCourse = '';
+        
+        // ------------------------------------
+        // --- โค้ดใหม่: สำหรับ Modal Pop-up ---
+        // ------------------------------------
+        const modal = document.getElementById("imageModal");
+        const modalImg = document.getElementById("img01");
 
-        // ฟังก์ชันสำหรับเลือกคอร์สและซ่อน/แสดงส่วน
+        // ฟังก์ชันเปิด Modal
+        function openModal(imgElement) {
+            // หยุด Event Propagation เพื่อไม่ให้คลิกแล้วปิด Modal ทันที
+            event.stopPropagation(); 
+            modal.style.display = "block";
+            modalImg.src = imgElement.src;
+            modalImg.alt = imgElement.alt;
+        }
+
+        // ฟังก์ชันปิด Modal (ถูกเรียกเมื่อกดปุ่ม X หรือคลิกที่พื้นที่มืด)
+        function closeModal() {
+            modal.style.display = "none";
+        }
+        
+        // เพิ่ม Event Listener สำหรับปุ่มปิด (X)
+        const closeBtn = document.getElementsByClassName("close")[0];
+        if (closeBtn) {
+            closeBtn.onclick = closeModal;
+        }
+
+        // -------------------------------------------
+        // --- โค้ดเดิม: สำหรับการจอง (selectCourse) ---
+        // -------------------------------------------
         function selectCourse(courseName) {
             selectedCourse = courseName;
-            
-            // 1. อัปเดตชื่อคอร์สที่เลือกในส่วนที่ 2
             document.getElementById('selected-course-display').textContent = selectedCourse;
-
-            // 2. ซ่อนส่วนเลือกคอร์ส
             document.getElementById('course-selection').style.display = 'none';
-
-            // 3. แสดงส่วนรายละเอียดการจอง
             document.getElementById('booking-details').style.display = 'block';
-
-            // เลื่อนหน้าจอไปที่ส่วนฟอร์ม
             document.getElementById('booking-details').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // ฟังก์ชันจัดการการแสดงข้อมูลการชำระเงิน
+        // ฟังก์ชันจัดการการแสดงข้อมูลการชำระเงิน (เหมือนเดิม)
         document.querySelectorAll('input[name="payment-method"]').forEach(radio => {
             radio.addEventListener('change', function() {
                 const bankInfo = document.getElementById('bank-info');
                 const qrInfo = document.getElementById('qr-info');
                 
-                // ซ่อนทั้งหมดก่อน
                 bankInfo.style.display = 'none';
                 qrInfo.style.display = 'none';
 
-                // แสดงตามที่เลือก
                 if (this.value === 'Bank_Transfer') {
                     bankInfo.style.display = 'block';
                 } else if (this.value === 'QR_Code') {
@@ -279,16 +350,14 @@
         });
 
 
-        // ฟังก์ชันจัดการการส่งฟอร์ม
+        // ฟังก์ชันจัดการการส่งฟอร์ม (เหมือนเดิม)
         document.getElementById('booking-form').addEventListener('submit', function(event) {
-            event.preventDefault(); // ป้องกันการส่งฟอร์มจริง (เพราะไม่มี Backend)
+            event.preventDefault(); 
 
-            // ดึงข้อมูล
             const diningDate = document.getElementById('dining-date').value;
             const email = document.getElementById('email').value;
             const paymentMethodElement = document.querySelector('input[name="payment-method"]:checked');
             
-            // ตรวจสอบว่าเลือกช่องทางชำระเงินหรือไม่
             if (!paymentMethodElement) {
                 alert('โปรดเลือกช่องทางการชำระเงิน');
                 return;
@@ -296,7 +365,6 @@
             
             const paymentMethod = paymentMethodElement.value;
 
-            // แปลงชื่อช่องทางชำระเงินให้เป็นข้อความที่อ่านง่าย
             let paymentText = '';
             if (paymentMethod === 'QR_Code') {
                 paymentText = 'QR Code';
@@ -304,20 +372,16 @@
                 paymentText = 'โอนเงินผ่านธนาคาร (Double Chic Hotel: 1234567890)';
             }
 
-            // แสดงผลลัพธ์การยืนยัน
             document.getElementById('confirmed-course').textContent = selectedCourse;
             document.getElementById('confirmed-date').textContent = diningDate;
             document.getElementById('confirmed-email').textContent = email;
             document.getElementById('confirmed-payment').textContent = paymentText;
 
-            // ซ่อนส่วนรายละเอียดการจอง
             document.getElementById('booking-details').style.display = 'none';
             
-            // แสดงส่วนยืนยันการจอง
             const confirmationSection = document.getElementById('confirmation');
             confirmationSection.style.display = 'block';
 
-            // เลื่อนหน้าจอไปที่ส่วนยืนยัน
             confirmationSection.scrollIntoView({ behavior: 'smooth' });
 
             alert('การจองคอร์สอาหารเสร็จสมบูรณ์! โปรดตรวจสอบอีเมลของคุณ');
